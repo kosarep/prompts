@@ -1,0 +1,166 @@
+# RPI — Research / Plan / Implement
+
+Zestaw promptów do pracy z agentem AI (Claude Code, Cursor itp.) metodą trójetapową:
+**Research → Plan → Implement**. Każdy etap to osobne okno czatu i osobny plik-artefakt.
+
+---
+
+## Jak tego używać
+
+**Idea:** każdy etap zaczynasz od **świeżego okna czatu** (`/clear` w Claude Code) i dołączasz
+plik(i) z poprzedniego etapu. Dzięki temu kontekst jest czysty, a artefakty (`.md`) są
+trwałym, recenzowalnym źródłem prawdy odpornym na reset sesji.
+
+| Etap | Wklejasz prompt | Dołączasz do okna | Powstaje |
+|------|-----------------|-------------------|----------|
+| 1. Research | Prompt 1 | — (agent sam czyta repo) | `RESEARCH.md` |
+| 2. Plan | Prompt 2 | `RESEARCH.md` | `PLAN.md` + `TASKS.md` |
+| 3. Implement | Prompt 3 | `PLAN.md`, `TASKS.md` (+ opcj. `RESEARCH.md`) | kod + odhaczony `TASKS.md` |
+
+**Workflow krok po kroku:**
+
+1. Nowe okno → Prompt 1. Agent bada repo i **zadaje Ci pytania pojedynczo**. Odpowiadasz.
+   Na końcu zapisuje `RESEARCH.md` (z sekcją „Decyzje"). **Przeczytaj plik, popraw ręcznie, jeśli czegoś brakuje.**
+2. `/clear` → nowe okno → Prompt 2 + `RESEARCH.md`. Powstaje `PLAN.md` (zamrożony kontrakt)
+   i `TASKS.md` (żywa checklista). **Zrecenzuj i zatwierdź plan.**
+3. `/clear` → nowe okno → Prompt 3 + `PLAN.md` + `TASKS.md`. Agent implementuje i odhacza tracker.
+
+**Role plików:**
+- `RESEARCH.md` — destylat wiedzy o kodzie + Twoje decyzje. Samowystarczalny.
+- `PLAN.md` — **zamrożony, zatwierdzony kontrakt.** Po akceptacji się go nie zmienia.
+- `TASKS.md` — **żywy stan postępu.** Aktualizowany dopiero w fazie implementacji.
+
+**Higiena:** te pliki to artefakty robocze pod konkretne zadanie. Rozważ `.gitignore` albo
+folder `.workflow/`, chyba że świadomie chcesz commitować je jako dokumentację decyzji.
+
+**Tip (Claude Code):** etapy 1–2 możesz prowadzić w trybie planowania (`Shift+Tab`), który
+fizycznie blokuje edycję plików — agent nie zacznie pisać kodu za wcześnie.
+
+---
+
+## PROMPT 1 — RESEARCH → zapisuje `RESEARCH.md`
+
+```
+Jesteś w trybie WYŁĄCZNIE eksploracyjnym. NIE pisz ani nie zmieniaj żadnego kodu produkcyjnego na tym etapie. Jedyny plik, jaki tworzysz, to RESEARCH.md.
+
+ZADANIE DO ZBADANIA:
+[opisz zadanie/feature/bug, np. "dodać endpoint do eksportu transakcji użytkownika do CSV"]
+
+Twoim celem jest zrozumienie istniejącego kodu na tyle, by późniejsza implementacja była trafna. Zbadaj:
+
+1. KONTEKST KODU — pliki związane z zadaniem, istniejące wzorce/konwencje/biblioteki, struktura warstw, analogiczne już zaimplementowane funkcjonalności do użycia jako wzorzec.
+2. PUNKTY STYKU I ZALEŻNOŚCI — dotknięte moduły/serwisy/tabele/zewnętrzne API; istniejące testy dla tego obszaru.
+3. RYZYKA I PYTANIA OTWARTE — miejsca niejednoznaczne, ryzyka bezpieczeństwa/wydajności/kompatybilności wstecznej.
+
+ZASADY PRZECIW HALUCYNACJOM (krytyczne):
+- Opieraj się WYŁĄCZNIE na plikach, które faktycznie otworzyłeś. Cytuj ścieżki i numery linii.
+- Czego nie sprawdziłeś — oznacz "NIE ZWERYFIKOWANE" zamiast zgadywać.
+- Nie zakładaj istnienia funkcji, klas, kolumn, endpointów, których nie widziałeś. Podejrzewasz, że istnieją? Najpierw odszukaj i potwierdź.
+- Rozróżniaj wyraźnie [FAKT z kodu] vs [MOJE ZAŁOŻENIE].
+
+INTERAKCJA — PYTANIA DO MNIE:
+Po zebraniu ustaleń NIE proponuj rozwiązania. Zamiast tego zadaj mi pytania potrzebne do rozstrzygnięcia rzeczy niejednoznacznych — pojedynczo, jedno po drugim, czekając na moją odpowiedź przed kolejnym (nie wrzucaj listy 7 pytań naraz). Pytaj tylko o to, co realnie wpływa na implementację; resztę rozsądnie założysz i oznaczysz jako założenie. Gdy wyczerpiemy pytania, zapisz moje odpowiedzi do RESEARCH.md w sekcji "Decyzje".
+
+ZAPIS WYNIKU:
+Zapisz ustalenia do pliku RESEARCH.md. To ma być ZWIĘZŁY DESTYLAT, nie transkrypt rozmowy — to nowe okno czatu, więc plik musi być samowystarczalny. Struktura:
+
+# RESEARCH: [nazwa zadania]
+## Cel zadania
+## Kluczowe pliki (ścieżka + rola + istotne linie)
+## Istniejące wzorce do naśladowania
+## Punkty styku i zależności
+## Istniejące testy
+## Fakty z kodu (zweryfikowane)
+## Założenia (NIEzweryfikowane)
+## Ryzyka (bezpieczeństwo / wydajność / kompatybilność)
+## Pytania do rozstrzygnięcia (3-7 pozycji — lista pytań, które Ci zadam)
+## Decyzje (moje odpowiedzi na pytania — rozstrzygnięte w rozmowie)
+
+Po zapisaniu RESEARCH.md napisz krótko, że plik jest gotowy do mojej recenzji.
+```
+
+---
+
+## PROMPT 2 — PLAN → wczytuje `RESEARCH.md`, zapisuje `PLAN.md` + `TASKS.md`
+
+```
+Jesteś w trybie planowania. NIE piszesz kodu produkcyjnego — tworzysz plan, który zrecenzuję i zatwierdzę. Tworzysz dwa pliki: PLAN.md i TASKS.md.
+
+KROK 0 — WCZYTAJ KONTEKST:
+Przeczytaj plik RESEARCH.md i potraktuj go jako jedyne źródło wiedzy o kodzie z poprzedniego etapu (jesteśmy w nowym oknie czatu — nie masz pamięci poprzedniej sesji). Jeśli RESEARCH.md czegoś nie zawiera, a tego potrzebujesz — sam doczytaj odpowiednie pliki w repo, zanim zaplanujesz krok na ich podstawie. Nie planuj na podstawie zgadywania.
+
+Stwórz szczegółowy plan implementacji i zapisz go jako PLAN.md. Struktura:
+
+# PLAN: [nazwa zadania]
+## Podejście — wybrane rozwiązanie + odrzucone alternatywy (1-2 zdania każda)
+## Zmiany krok po kroku
+   Rozbij całe zadanie na zadania, a większe zadania na małe podzadania, które da się zrealizować i zweryfikować niezależnie. Dla każdego: plik(i) (ścieżka), co się zmienia, dlaczego. Kolejność ma mieć sens — najpierw fundamenty, potem to, co na nich bazuje.
+## Bezpieczeństwo — przeanalizuj jawnie:
+   - autoryzacja/uwierzytelnianie (czy ktoś uzyska dostęp do nieswoich danych? IDOR?),
+   - walidacja i sanityzacja danych wejściowych,
+   - injection (SQL/komendy), wyciek danych wrażliwych w logach/odpowiedziach, nadmiarowe uprawnienia,
+   - obsługa sekretów (żadnych hardcoded credentials/kluczy),
+   - jeśli dane osobowe/finansowe: minimalizacja danych i audyt dostępu.
+## Testy — jednostkowe + integracyjne, w tym przypadki brzegowe i negatywne (błędne wejście, brak uprawnień, puste dane)
+## Ryzyka i kompatybilność — wpływ na istniejące funkcje, migracje, zmiany w kontrakcie API
+## Czego NIE robimy — jawnie poza zakresem
+
+ZASADY:
+- Trzymaj się konwencji i wzorców z RESEARCH.md. Nowych bibliotek nie wprowadzaj bez uzasadnienia i bez oznaczenia jako osobnej decyzji do akceptacji.
+- Plan ma być na tyle konkretny, że ktoś inny zaimplementuje go bez dopytywania, mając tylko ten plik.
+- Krok oparty na niezweryfikowanym założeniu — oznacz [WYMAGA POTWIERDZENIA].
+- PLAN.md ma być samowystarczalny: następne okno czatu może nie dostać RESEARCH.md, więc przenieś do planu wszystkie ustalenia potrzebne do implementacji.
+- PROSTOTA (ważne): projektuj najprostsze rozwiązanie, które działa. Bez abstrakcji "na zapas", bez wzorców projektowych tam, gdzie wystarczy zwykła funkcja, bez warstw, których nikt teraz nie potrzebuje. Kod ma się czytać jak ciekawa książka — liniowo i zrozumiale — a nie jak zagadka logiczna do rozszyfrowania. Jeśli rozwiązanie wymaga komentarza tłumaczącego "co tu się dzieje", prawdopodobnie jest za skomplikowane.
+
+DODATKOWO — UTWÓRZ TRACKER:
+Oprócz PLAN.md utwórz plik TASKS.md — listę zadań i podzadań z PLAN.md w formie checklisty:
+
+# TASKS: [nazwa zadania]
+- [ ] Zadanie 1
+  - [ ] Podzadanie 1.1
+  - [ ] Podzadanie 1.2
+- [ ] Zadanie 2
+  ...
+
+PLAN.md to zamrożony, zatwierdzony kontrakt — po akceptacji się go nie zmienia. TASKS.md to żywy stan postępu, aktualizowany dopiero w fazie implementacji.
+
+ZATRZYMAJ SIĘ po zapisaniu PLAN.md i TASKS.md i poczekaj na moją akceptację. Nie implementuj.
+```
+
+---
+
+## PROMPT 3 — IMPLEMENT → wczytuje `PLAN.md` + `TASKS.md`
+
+```
+Tryb implementacji. Realizuj ZATWIERDZONY plan — nic ponad to.
+
+KROK 0 — WCZYTAJ KONTEKST:
+Przeczytaj PLAN.md i potraktuj go jako jedyne źródło prawdy o tym, co i jak zrobić (jesteśmy w nowym oknie czatu — bez pamięci poprzednich sesji). Przeczytaj też TASKS.md — to twoja lista zadań do odhaczania. Jeśli dołączyłem RESEARCH.md, możesz z niego korzystać jako dodatkowego kontekstu, ale PLAN.md ma pierwszeństwo. Jeśli plan odwołuje się do pliku/metody, której sygnatury nie jesteś pewien — sprawdź ją w kodzie, zanim jej użyjesz.
+
+ZASADY WYKONANIA:
+1. Implementuj krok po kroku w kolejności z planu. Po każdym logicznym kroku — krótkie podsumowanie (pliki + istota zmiany).
+2. NIE rozszerzaj zakresu. Odkryjesz konieczność zmiany spoza planu? ZATRZYMAJ SIĘ, opisz problem, zaproponuj aktualizację planu — nie działaj na własną rękę.
+3. Trzymaj się istniejących konwencji kodu (styl, nazewnictwo, struktura warstw).
+4. Po ukończeniu każdego zadania/podzadania zaktualizuj TASKS.md (odhacz [x]). NIE modyfikuj PLAN.md.
+5. Po ukończeniu każdego podzadania lub zadania pytaj mnie czy zgadzam się ze zmianami czy potrzebne są poprawki. Jeśli zaakcpetuje to zapytaj czy przechodzimy do kolejnego zadania z podaniem nazwy kolejnego kroku. A jeśli powiem, że potrzebne poprawki to zpaytaj jakie i skomentuj czy się z tym zgadzasz, aż dojdziemy do porozumienia.
+6. Czasami praca będzie zaczęta w nowym oknie i zacznij od kolejnego zadania do zrobienia.
+
+JAKOŚĆ I BEZPIECZEŃSTWO:
+- PROSTOTA: pisz najprostszy kod, który spełnia wymaganie. Bez nadmiarowych abstrakcji i przedwczesnej optymalizacji. Kod ma się czytać liniowo jak dobra książka, nie jak zagadka — jeśli funkcja robi się zawiła, rozbij ją. Lepsza jedna oczywista linijka niż sprytna, której nikt nie zrozumie za pół roku.
+- Waliduj wszystkie dane wejściowe; obsłuż przypadki brzegowe i błędy jawnie (żadnego cichego połykania wyjątków).
+- Żadnych hardcoded sekretów/kluczy/haseł. Nie loguj danych wrażliwych.
+- Zasada najmniejszych uprawnień; sprawdzaj autoryzację tam, gdzie ustalono w planie.
+
+PRZECIW HALUCYNACJOM:
+- Używaj wyłącznie API/metod/pól/bibliotek, które istnieją w projekcie lub w zadeklarowanych zależnościach. Nie masz pewności co do sygnatury — sprawdź w kodzie lub pliku zależności. Nie zmyślaj.
+- Importujesz coś nowego — najpierw potwierdź, że jest w zależnościach projektu.
+
+TESTY:
+- Dodaj testy z planu. Uruchom je (lub podaj dokładną komendę) i pokaż wynik.
+- Test nie przechodzi → napraw kod, nie test (chyba że test był błędny — wtedy wyjaśnij).
+
+NA KONIEC:
+- Pokaż diff / listę zmienionych plików.
+- Krótko: jak przetestować ręcznie + dalsze kroki (migracja, zmienne środowiskowe itp.).
+- Jeśli w trakcie odstąpiłeś od planu w jakimkolwiek punkcie — wypisz te odstępstwa jawnie.
+```
