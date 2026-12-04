@@ -41,7 +41,7 @@ może zawierać kilka niezależnych repo, każde z własnym gitem.
 SETUP ──► RESEARCH ──(są pytania?)──► ⏸ BRAMKA Q ──► PLAN ──► ⏸ BRAMKA P ──► IMPLEMENT ──► VERIFY ──► ⏸ BRAMKA R ──► DONE
 fetch,         └────────(brak pytań)─────────────────►┘            │            │
 branch bazowy                                         ok: Jira (jeśli brak)    dla każdego slice'a:
-                                                      + branch feature/…       kod → build/testy → weryfikacja slice'a → poprawki → commit/stage
+                                                      + branch feature/…       kod → testy jednostkowe slice'a → przegląd kodu → poprawki → commit/stage
 ```
 
 | Faza | Instrukcje | Człowiek |
@@ -56,9 +56,11 @@ branch bazowy                                         ok: Jira (jeśli brak)    
 | BRAMKA R | tamże | czyta `REVIEW.md` i diff |
 
 Weryfikacja działa na dwóch poziomach:
-- **po każdym slice'ie**: lekka, tylko diff tego slice'a względem jego DoD, żeby błąd nie
-  rozlał się na kolejne slice'y;
-- **na końcu**: kryteria akceptacji całego zadania i problemy między slice'ami.
+- **po każdym slice'ie**: testy jednostkowe tylko tego slice'a (bez pełnego builda) i
+  przegląd kodu w świeżym kontekście: logika, zgodność z planem, halucynacje,
+  bezpieczeństwo, czytelność; żeby błąd nie rozlał się na kolejne slice'y;
+- **na końcu**: pełny build, wszystkie testy (także integracyjne), kryteria akceptacji
+  całego zadania i problemy między slice'ami.
 
 Plik instrukcji danej fazy czytaj dopiero wtedy, gdy do niej dochodzisz.
 
@@ -120,7 +122,8 @@ Poza bramkami przerywasz autonomiczną pracę **tylko** z tych powodów:
 2. Potrzebna jest zmiana spoza zakresu `PLAN.md`: plik, moduł, kontrakt lub zachowanie,
    których plan nie przewiduje. Dotyczy to zawsze każdej zmiany poza `WORK_REPO`.
 3. Potrzebna jest nowa zależność albo zmiana konfiguracji środowiska lub infrastruktury.
-4. Build albo testy nie przechodzą po 3 próbach naprawy w danym slice'ie, albo znalezisko
+4. Testy slice'a (albo pełny build w weryfikacji końcowej) nie przechodzą po 3 próbach
+   naprawy, albo znalezisko
    BLOKUJĄCE z weryfikacji nadal występuje po rundzie poprawek.
 5. Pojawia się wątpliwość dotycząca bezpieczeństwa lub danych wrażliwych, której plan
    nie rozstrzyga.

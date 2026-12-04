@@ -18,7 +18,12 @@ czas review.
    wszystkie repozytoria, potem wszystkie serwisy). Kolejność: najpierw to, na czym
    opierają się kolejne slice'y.
 5. Dla każdego slice'a określ Definition of Done, które da się sprawdzić maszynowo:
-   komenda plus oczekiwany wynik albo nazwany test.
+   nazwane testy jednostkowe slice'a i komenda, która uruchamia tylko je.
+   **Domyślnie każdy slice zostawia kod zielony** (kompiluje się, testy przechodzą). Tnij
+   pracę tak, żeby to było możliwe, np. najpierw dodawaj nowe, potem usuwaj stare. Gdy
+   się nie da (np. zmiana kontraktu lub DTO używanego w wielu miejscach), oznacz slice jako
+   **przejściowy** z jednozdaniowym uzasadnieniem. Najbliższy kolejny slice musi przywrócić
+   stan zielony. Dwa przejściowe slice'y z rzędu są niedozwolone.
 6. Zapisz `PLAN.md` (status `DRAFT`) i `TASKS.md`.
 7. Jeśli w `task_desc.md` nie ma klucza Jiry, przygotuj `JIRA.md` według
    `references/git-jira.md` (sekcja 2). Niczego jeszcze nie zakładasz.
@@ -41,6 +46,9 @@ czas review.
 # PLAN: <tytuł zadania>
 Status: DRAFT
 
+## Kryteria akceptacji
+- [ ] <jedno sprawdzalne zachowanie, najwyżej ~2 zdania> <[ZAŁOŻENIE], jeśli wyprowadzone, a nie podane w task_desc.md>
+
 ## Podejście
 <2–5 zdań>
 
@@ -56,6 +64,7 @@ Status: DRAFT
 - Pliki: <nowe / zmieniane, ścieżki>
 - Sygnatury i typy: <bez ciał metod>
 - Testy: <jakie przypadki, w tym brzegowe i negatywne>
+- Przejściowy: nie | tak — <uzasadnienie>
 - DoD: <komenda lub test + oczekiwany wynik>
 
 ## Bezpieczeństwo
@@ -67,7 +76,9 @@ sekrety, dane wrażliwe w logach i odpowiedziach; „nie dotyczy” tylko z uzas
 
 ## Poza zakresem
 ## Komendy weryfikacji
-- build: `…`  test: `…`  lint/format: `…`
+- testy slice'a (wzór): `…`
+- pełny build i wszystkie testy (tylko weryfikacja końcowa): `…`
+- lint/format: `…`
 ```
 
 ## Szablon TASKS.md
@@ -91,9 +102,10 @@ sekrety, dane wrażliwe w logach i odpowiedziach; „nie dotyczy” tylko z uzas
 ```
 ⏸ BRAMKA P — plan do akceptacji (TASK_DIR/PLAN.md)
 Podejście: <2–3 zdania>
+Kryteria akceptacji wyprowadzone przeze mnie: <lista albo „brak, wszystkie z opisu”>
 ⚠ Decyzje najmniej pewne:
 - …
-Slice'y: <N> | Pliki do zmiany: <liczba> | Nowe zależności: <brak / jakie>
+Slice'y: <N> (przejściowe: <lista z uzasadnieniem albo brak>) | Pliki do zmiany: <liczba> | Nowe zależności: <brak / jakie>
 [tylko gdy Jira jest do założenia]
 Jira do założenia (TASK_DIR/JIRA.md):
   Tytuł: …

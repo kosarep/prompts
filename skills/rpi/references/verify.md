@@ -24,7 +24,8 @@ Są dwa poziomy, które się nie dublują:
     nie czyta się liniowo;
   - **DROBNE**: kosmetyka i kwestie gustu.
 - **Naprawa:** jedna runda dla BLOKUJĄCYCH i WAŻNYCH, w zakresie planu. Potem ponownie
-  build i testy, a weryfikator sprawdza tylko naprawione punkty.
+  testy (slice'a albo pełne, zależnie od poziomu), a weryfikator sprawdza tylko
+  naprawione punkty.
   - BLOKUJĄCE nadal występuje: warunek stopu nr 4.
   - Poprawka wymaga wyjścia poza plan: warunek stopu nr 2.
   - **DROBNE** nie poprawiasz. Trafiają do `REVIEW.md` → „Do decyzji człowieka”, żeby nie
@@ -40,8 +41,13 @@ Weryfikator dostaje:
   (`references/git-jira.md`, sekcja 4),
 - wynik back pressure z `TASKS.md` i dostęp do repo, żeby czytać kod.
 
+Weryfikator slice'a **niczego nie uruchamia**. To przegląd kodu: czyta diff, plan i wynik
+testów slice'a.
+
 Lista kontrolna:
-1. **DoD slice'a** spełnione, z dowodem (nazwa testu albo `ścieżka:linia`).
+1. **Logika i DoD slice'a.** Czy kod robi to, co zakłada slice? DoD spełnione, z dowodem
+   (nazwa testu albo `ścieżka:linia`). Przy slice'ie przejściowym: czy plan na powrót do
+   stanu zielonego w następnym slice'ie jest realny.
 2. **Zakres.** Diff dotyka tylko tego, co przewiduje slice. Niczego z niego nie brakuje.
 3. **Halucynacje.** Nieistniejące API, zmyślone pola lub property, złe sygnatury,
    biblioteki spoza zależności.

@@ -6,8 +6,10 @@ Plan.
 
 ## Kroki
 
-1. **Przeczytaj `task_desc.md`.** Wyciągnij cel, kryteria akceptacji i ograniczenia.
-   Jeśli nie ma kryteriów akceptacji, wyprowadź je z opisu i oznacz `[ZAŁOŻENIE]`.
+1. **Przeczytaj `task_desc.md`.** Poza sekcją `## Ustawienia` opis może mieć dowolną
+   formę, od jednego zdania po rozbudowany dokument. Wyciągnij z niego cel, kryteria
+   akceptacji i ograniczenia. Brakujące kryteria akceptacji wyprowadź z opisu i researchu
+   i oznacz `[ZAŁOŻENIE]`. Trafią do `PLAN.md` i na BRAMKĘ P, gdzie użytkownik je zobaczy.
 
 2. **Sformułuj pytania badawcze o kod.** Na przykład: gdzie dzieje się X, jak płyną dane
    przez Y, jakie wzorce istnieją dla Z, co pokrywają testy. Tyle, ile potrzeba, bez limitu

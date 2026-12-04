@@ -51,11 +51,20 @@ przełącz się na niego.
 - Branch short name: <English kebab-case, 2–5 words, lowercase, up to ~40 chars>
 
 ## Description
-<summary of task_desc.md, 3–6 sentences: what and why; no implementation details>
+<usually up to ~5 sentences, logically ordered: what and why; no story, no implementation details>
 
 ## Acceptance criteria
-- [ ] <testable criterion>
+- [ ] <testable criterion, max ~2 sentences>
 ```
+
+**Zwięzłość, twarde zasady:**
+- Opis: zwykle do ~5 zdań, ułożonych logicznie: najpierw co ma działać, potem po co,
+  a na końcu istotne ograniczenia, jeśli są. Dłuższy tylko wtedy, gdy zadanie naprawdę
+  tego wymaga. Każde zdanie ma nieść informację. Bez historii, rozwlekłego tła i opisu
+  rozwiązania. Rzeczowo, nie opowieść.
+- Każde acceptance criterion: jedno sprawdzalne zachowanie, najwyżej ~2 zdania. Dłuższe
+  rozbij na kilka kryteriów albo skróć.
+- Tytuł: jedna linia, do ~80 znaków, bez numerów i prefiksów.
 
 - Acceptance criteria bierzesz z `task_desc.md` i tłumaczysz na angielski. Jeśli ich brakuje albo są niepełne,
   uzupełniasz je na podstawie researchu.
